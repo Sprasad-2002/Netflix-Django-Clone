@@ -1,0 +1,217 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Netflix Clone | {{movie_details.title}}</title>
+        <link rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+        <link
+            href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css"
+            rel="stylesheet">
+        <link rel="stylesheet" type="text/css"
+            href="{% static 'assets/style.css' %}" />
+        <script
+            src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+        <style>
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+        .dropdown-content {
+            background-color: rgba(0, 0, 0, 0.9);
+            border: 1px solid #333;
+        }
+        .dropdown-content a:hover {
+            background-color: #333;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #e50914; 
+            border-radius: 4px;
+        }
+    </style>
+    </head>
+
+    <body class="text-white min-h-screen flex flex-col"
+        style="background-color: #141414;">
+
+        <header
+            class="p-5 flex justify-between items-center bg-gradient-to-b from-black to-transparent sticky top-0 z-50">
+            <a href="{% url 'app:index' %}">
+                <img
+                    src="https://upload.wikimedia.org/wikipedia/commons/7/7a/Logonetflix.png"
+                    height="30" alt="Netflix Logo" width="110">
+            </a>
+
+            <nav class="hidden md:flex space-x-6 items-center font-medium">
+                <a href="{% url 'app:index' %}"
+                    class="hover:text-gray-300 transition"><i
+                        class="fa-solid fa-house"></i> Home</a>
+
+                <div class="dropdown relative">
+                    <span id="dropdownMenuButton"
+                        class="cursor-pointer hover:text-gray-300 transition">
+                        <i class="fa-solid fa-layer-group"></i> Genres <i
+                            class="fa-solid fa-caret-down text-sm"></i>
+                    </span>
+
+                    <div id="dropdownMenu"
+                        class="dropdown-content hidden absolute left-0 mt-2 w-48 rounded-md shadow-lg z-50 py-2">
+                        <ul class="text-sm">
+                            {% for Genre in genre %}
+                            <li>
+                                <a href="{% url 'app:genre' Genre %}"
+                                    class="block px-4 py-2 text-white hover:text-white transition">
+                                    {{Genre}}
+                                </a>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+
+                <a href="{% url 'app:my_list' %}"
+                    class="hover:text-gray-300 transition"><i
+                        class="fa-solid fa-list"></i> My List</a>
+            </nav>
+
+            <div class="flex space-x-5 items-center">
+                <form action="{% url 'app:search' %}" method="POST"
+                    class="flex items-center bg-black bg-opacity-50 border border-gray-600 rounded">
+                    {% csrf_token %}
+                    <button type="submit"
+                        class="text-gray-400 pl-3 pr-2 py-1"><i
+                            class="fa-solid fa-magnifying-glass"></i></button>
+                    <input type="search" name="search_term"
+                        placeholder="Titles, people, genres"
+                        class="bg-transparent text-white p-1 focus:outline-none w-32 md:w-48 text-sm placeholder-gray-400">
+                </form>
+
+                <a href="{% url 'app:logout' %}"
+                    class="text-red-600 font-bold hover:text-red-500 transition"
+                    title="Logout">
+                    <i class="fa-solid fa-power-off text-xl"></i>
+                </a>
+            </div>
+        </header>
+
+        <main class="container mx-auto px-4 md:px-10 mt-6 flex-grow">
+
+            <!-- Navigation Back Button -->
+            <div class="mb-4">
+                <a href="{% url 'app:index' %}"
+                    class="text-gray-400 hover:text-white font-semibold transition inline-flex items-center">
+                    <i class="fa-solid fa-arrow-left mr-2"></i> Back to Browse
+                </a>
+            </div>
+
+            <!-- Video Player Section -->
+            <div
+                class="w-full bg-black rounded-lg shadow-2xl overflow-hidden relative aspect-video border border-gray-800">
+                <!-- Added 'muted' to ensure autoplay works in all browsers -->
+                <video class="w-full h-full object-cover" controls autoplay
+                    muted>
+                    <source src="{{ movie_details.video.url }}"
+                        type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+
+            <!-- Movie Details Section -->
+            <div class="mt-8 md:w-2/3">
+                <!-- Dynamic Title -->
+                <h1 class="text-4xl md:text-5xl font-bold mb-4">{{ movie_details.title }}</h1>
+
+                <div
+                    class="flex items-center space-x-4 text-sm mb-6 font-semibold text-gray-300">
+                    <span class="text-green-500">98% Match</span>
+
+                    <!-- Dynamic Year from release_date field -->
+                    <span>{{ movie_details.release_date|date:'Y' }}</span>
+
+                    <span
+                        class="border border-gray-500 px-1 rounded text-xs">U/A
+                        16+</span>
+
+                    <!-- Dynamic Length from model -->
+                    <span>{{ movie_details.length }} min</span>
+
+                    <span
+                        class="border border-gray-500 px-1 rounded text-xs text-gray-400">HD</span>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex space-x-4 mb-8">
+                    <button
+                        class="bg-white text-black px-6 py-2 rounded font-bold hover:bg-gray-200 transition flex items-center">
+                        <i class="fa-solid fa-play text-xl mr-2"></i> Play
+                    </button>
+
+                    <!-- My List Button -->
+                    <button id="addToListBtn"
+                        class="bg-gray-600 bg-opacity-70 text-white px-6 py-2 rounded font-bold hover:bg-gray-500 transition flex items-center border border-gray-500">
+                        <i class="fa-solid fa-plus text-xl mr-2"></i> My List
+                    </button>
+                </div>
+
+                <!-- Dynamic Description -->
+                <h3 class="text-gray-400 font-semibold mb-2">About the
+                    Movie</h3>
+                <p class="text-lg leading-relaxed text-gray-200">
+                    {{ movie_details.description }}
+                </p>
+            </div>
+        </main>
+        <footer
+            class="mt-16 py-6 border-t border-gray-800 text-gray-500 text-sm text-center">
+            <div class="flex justify-center items-center space-x-2">
+                <p>Copyright &copy; 2026 by Shakti | All Rights Reserved.</p>
+                <a href="#" class="text-gray-400 hover:text-white ml-4"
+                    title="Back to top">
+                    <i
+                        class="fa-solid fa-arrow-up border border-gray-500 p-2 rounded-full hover:bg-gray-800 transition"></i>
+                </a>
+            </div>
+        </footer>
+
+        {% csrf_token %}
+
+        <script>
+        $(document).ready(function() {
+            $('#addToListBtn').click(function(e) {
+                e.preventDefault();
+                
+                var movieUrl = window.location.href; 
+                var csrfToken = $('input[name="csrfmiddlewaretoken"]').val();
+                var btn = $(this);
+                
+                $.ajax({
+                    type: 'POST',
+                    url: '/add_to_list/',
+                    data: {
+                        'movie_id': movieUrl,
+                        'csrfmiddlewaretoken': csrfToken
+                    },
+                    success: function(response) {
+                        if(response.status === 'success') {
+                            btn.html('<i class="fa-solid fa-check text-xl mr-2"></i> Added');
+                            btn.removeClass('bg-gray-600 hover:bg-gray-500 border-gray-500 text-white');
+                            btn.addClass('bg-white text-black');
+                        } else if(response.status === 'info') {
+                            btn.html('<i class="fa-solid fa-check text-xl mr-2"></i> Already in List');
+                        }
+                    },
+                    error: function(error) {
+                        console.log("Error:", error);
+                        alert("Kuch galat ho gaya bhai, console check karo.");
+                    }
+                });
+            });
+        });
+    </script>
+    </body>
+</html>
